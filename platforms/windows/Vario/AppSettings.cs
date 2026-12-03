@@ -10,7 +10,9 @@ internal enum AppTheme { Light, Dark }
 internal enum AppLanguage { System, English, Polish }
 internal readonly record struct SpeechPauses(int WordGapMs, int PhrasePauseMs, int SentencePauseMs)
 {
-    internal static int Normalize(int value, int maximum) => (Math.Clamp(value, 0, maximum) + 5) / 10 * 10;
+    internal const int MaximumMs = 1000;
+    internal const int StepMs = 10;
+    internal static int Normalize(int value) => (Math.Clamp(value, 0, MaximumMs) + StepMs / 2) / StepMs * StepMs;
 }
 internal sealed record VarioSettings(bool SonicBoost, SonicMode SonicMode, AppTheme Theme,
     AppLanguage Language, bool ShowHints, int SonicMultiplier = 3, SpeechPauses Pauses = default);
@@ -54,7 +56,7 @@ internal sealed class SettingsStore
             Read("Theme") == "dark" ? AppTheme.Dark : AppTheme.Light,
             Read("Language") switch { "en" => AppLanguage.English, "pl" => AppLanguage.Polish, _ => AppLanguage.System },
             Read("ShowHints") != "0", multiplier,
-            new(ReadPause("WordGapMs", 300), ReadPause("PhrasePauseMs", 500), ReadPause("SentencePauseMs", 1000)));
+            new(ReadPause("WordGapMs"), ReadPause("PhrasePauseMs"), ReadPause("SentencePauseMs")));
         return new(settings, needsInitialization, needsInitialization && legacy.HasSettings);
     }
 
@@ -151,9 +153,9 @@ internal sealed class SettingsStore
         }
     }
 
-    private int ReadPause(string key, int maximum) =>
+    private int ReadPause(string key) =>
         int.TryParse(Read(key), NumberStyles.Integer, CultureInfo.InvariantCulture, out int ms)
-            ? SpeechPauses.Normalize(ms, maximum) : 0;
+            ? SpeechPauses.Normalize(ms) : 0;
 
     private string Read(string key) => Read(FilePath, key);
 

@@ -47,9 +47,9 @@ internal sealed class MainForm : Form
     private readonly RadioButton sonicModeLegacy = new() { AutoSize = true };
     private readonly RadioButton sonicModeSmooth = new() { AutoSize = true };
     private readonly NumericUpDown sonicMultiplier = new() { Minimum = 1, Maximum = 10, Value = 3, Width = 70 };
-    private readonly NumericUpDown wordGap = NewPauseInput(300);
-    private readonly NumericUpDown phrasePause = NewPauseInput(500);
-    private readonly NumericUpDown sentencePause = NewPauseInput(1000);
+    private readonly NumericUpDown wordGap = NewPauseInput();
+    private readonly NumericUpDown phrasePause = NewPauseInput();
+    private readonly NumericUpDown sentencePause = NewPauseInput();
     private readonly AnnouncingLabel statusLabel = new() { AutoSize = false, AutoEllipsis = true };
     private readonly Button applyButton = new() { AutoSize = true, TabIndex = 10, Enabled = false };
 
@@ -339,9 +339,9 @@ internal sealed class MainForm : Form
         RefreshInterfacePreferences();
     }
 
-    private static NumericUpDown NewPauseInput(int maximum) => new()
+    private static NumericUpDown NewPauseInput() => new()
     {
-        Minimum = 0, Maximum = maximum, Increment = 10, Width = 70
+        Minimum = 0, Maximum = SpeechPauses.MaximumMs, Increment = SpeechPauses.StepMs, Width = 70
     };
 
     private void AddPauseRow(TableLayoutPanel layout, NumericUpDown input, Func<string> text, int row)
@@ -361,9 +361,9 @@ internal sealed class MainForm : Form
     }
 
     private SpeechPauses SelectedPauses => new(
-        SpeechPauses.Normalize((int)wordGap.Value, 300),
-        SpeechPauses.Normalize((int)phrasePause.Value, 500),
-        SpeechPauses.Normalize((int)sentencePause.Value, 1000));
+        SpeechPauses.Normalize((int)wordGap.Value),
+        SpeechPauses.Normalize((int)phrasePause.Value),
+        SpeechPauses.Normalize((int)sentencePause.Value));
 
     private void LoadPauses(SpeechPauses pauses)
     {

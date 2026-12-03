@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r45 / Wydanie r45
+
+All three additional pauses in Vario range from 0 to 1000 ms in steps of
+10 ms. The default is 0 ms for each setting.
+
+Wszystkie trzy dodatkowe przerwy w Vario mają zakres 0–1000 ms, krok 10 ms
+i domyślną wartość 0 ms.
+
 ## Release r44 / Wydanie r44
 
 Vario adjusts additional gaps between words (0–300 ms), phrases (0–500 ms)

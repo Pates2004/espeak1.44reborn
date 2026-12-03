@@ -77,10 +77,10 @@ inline bool ReadSettingsPath(wchar_t (&path)[32768])
     return wcscpy_s(separator + 1, remaining, L"vario.ini") == 0;
 }
 
-inline int ReadPause(const wchar_t* path, const wchar_t* name, int maximum)
+inline int ReadPause(const wchar_t* path, const wchar_t* name)
 {
     const UINT value = GetPrivateProfileIntW(L"Settings", name, 0, path);
-    if (value > static_cast<UINT>(maximum)) return 0;
+    if (value > 1000) return 0;
     return static_cast<int>((value + 5) / 10 * 10);
 }
 
@@ -104,9 +104,9 @@ inline SpeedSettings ReadSpeedSettings()
     }
     SpeedSettings settings = ResolveSpeedSettings(boost, mode, legacy, multiplier);
     if (havePath) {
-        settings.wordGapMs = ReadPause(path, L"WordGapMs", 300);
-        settings.phrasePauseMs = ReadPause(path, L"PhrasePauseMs", 500);
-        settings.sentencePauseMs = ReadPause(path, L"SentencePauseMs", 1000);
+        settings.wordGapMs = ReadPause(path, L"WordGapMs");
+        settings.phrasePauseMs = ReadPause(path, L"PhrasePauseMs");
+        settings.sentencePauseMs = ReadPause(path, L"SentencePauseMs");
     }
     return settings;
 }

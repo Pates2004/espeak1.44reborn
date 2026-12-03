@@ -74,7 +74,7 @@ internal static class Program
         Check(fresh.Load().Value == initial.Value && !fresh.Load().NeedsInitialization, "Settings round trip through native INI API.");
         Check(initial.Value.SonicMultiplier == 3, "Legacy and fresh INI files default to ×3.");
         Check(initial.Value.Pauses == default, "Extra pauses default to zero.");
-        SpeechPauses pauses = new(70, 160, 290);
+        SpeechPauses pauses = new(1000, 1000, 1000);
         fresh.Save(initial.Value with { Pauses = pauses });
         Check(fresh.Load().Value.Pauses == pauses, "Extra pauses survive a settings reload.");
         fresh.Save(initial.Value with { SonicMultiplier = 10 });
