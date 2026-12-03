@@ -13,6 +13,19 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r43 / Wydanie r43
+
+Mespeak uses one installation per architecture. It defaults to a folder named
+**Mespeak** and updates an installed r42 in its existing folder. SAPI voice names
+use the voice code, for example **Mespeak pl+f2**. The installer and program
+details report the release number. The separate eSpeak installation keeps its
+own registration.
+
+Mespeak aktualizuje jedną instalację dla każdej architektury. Domyślny folder
+to **Mespeak**, a aktualizacja r42 używa folderu istniejącej instalacji. Nazwy
+głosów SAPI przyjmują postać **Mespeak pl+f2**. Numer wydania podaje instalator
+i informacje o programie. Osobna instalacja eSpeak zachowuje własną rejestrację.
+
 ## Release r42 / Wydanie r42
 
 Mespeak r42 can be installed alongside older eSpeak and Mespeak releases. SAPI

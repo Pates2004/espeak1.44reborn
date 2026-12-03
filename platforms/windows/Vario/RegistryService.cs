@@ -152,9 +152,8 @@ internal sealed class RegistryService : IVoiceRegistry
         string voice = configuration.Name;
         using RegistryKey token = tokens.CreateSubKey(keyName, writable: true)
             ?? throw new InvalidOperationException(UiText.CannotCreateVoiceToken(keyName));
-        string displayVoice = voice.Equals("default", StringComparison.OrdinalIgnoreCase)
-            ? "default" : voice.ToUpperInvariant();
-        token.SetValue(string.Empty, "Mespeak r42 - " + displayVoice, RegistryValueKind.String);
+        string displayName = "Mespeak " + voice;
+        token.SetValue(string.Empty, displayName, RegistryValueKind.String);
         token.SetValue("CLSID", EngineClsid, RegistryValueKind.String);
         token.SetValue("Path", AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar), RegistryValueKind.String);
         token.SetValue("VoiceName", voice, RegistryValueKind.String);
@@ -162,7 +161,7 @@ internal sealed class RegistryService : IVoiceRegistry
 
         using RegistryKey attributes = token.CreateSubKey("Attributes", writable: true)
             ?? throw new InvalidOperationException(UiText.CannotCreateVoiceAttributes(keyName));
-        attributes.SetValue("Name", "Mespeak r42 - " + displayVoice, RegistryValueKind.String);
+        attributes.SetValue("Name", displayName, RegistryValueKind.String);
         attributes.SetValue("Gender", gender, RegistryValueKind.String);
         attributes.SetValue("Age", "Adult", RegistryValueKind.String);
         attributes.SetValue("Language", LanguageFromVoice(voice), RegistryValueKind.String);

@@ -125,7 +125,7 @@ HRESULT RegisterServer()
         L"CLSID\\{" MESPEAK_ENGINE_UUID L"}\\InprocServer32";
 
     HRESULT result = SetRegistryString(HKEY_CLASSES_ROOT, kClsidKey, nullptr,
-                                       L"Mespeak r42 SAPI 5 Engine (32-bit)");
+                                       L"Mespeak SAPI 5 Engine (32-bit)");
     if (SUCCEEDED(result))
         result = SetRegistryString(HKEY_CLASSES_ROOT, kInprocKey, nullptr, module_path);
     if (SUCCEEDED(result))
