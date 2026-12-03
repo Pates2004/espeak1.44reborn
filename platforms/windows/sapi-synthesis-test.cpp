@@ -6,6 +6,7 @@
 #include <vector>
 #include <string>
 #include "windows_sapi/vario_settings.h"
+#include "windows_sapi/sonic_speed.h"
 
 static bool VerifySettingsParsing() {
     using VarioSettings::LegacySpeedSettings;
@@ -29,9 +30,18 @@ static bool VerifySettingsParsing() {
     };
     for (const Scenario& scenario : scenarios) {
         const auto result = VarioSettings::ResolveSpeedSettings(scenario.boost, scenario.mode, scenario.legacy);
-        if (result.boost != scenario.expectedBoost || result.mode != scenario.expectedMode) return false;
+        if (result.boost != scenario.expectedBoost || result.mode != scenario.expectedMode ||
+            result.multiplier != 3) return false;
     }
-    return true;
+    using SonicSpeed::Mode;
+    const LegacySpeedSettings noLegacy{};
+    return VarioSettings::ResolveSpeedSettings(L"1", L"1", noLegacy, L"10").multiplier == 10 &&
+        VarioSettings::ResolveSpeedSettings(L"1", L"1", noLegacy, L"2x").multiplier == 3 &&
+        SonicSpeed::Target(0, true, Mode::Nvda, 3) == 561 &&
+        SonicSpeed::Target(0, true, Mode::Nvda, 10) == 1870 &&
+        SonicSpeed::Target(10, true, Mode::Legacy, 10) == 4500 &&
+        SonicSpeed::PlaybackRate(10, 0, true, Mode::Smooth, 10) == 4500 &&
+        SonicSpeed::PlaybackRate(10, 0, true, Mode::Smooth, 1) == 450;
 }
 
 struct RecordedEvent {

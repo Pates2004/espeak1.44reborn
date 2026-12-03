@@ -1,6 +1,6 @@
 > Current installers are in this checkout's `installfiles`. Build and useful diagnostic files are in `D:\work\Workspace\espeak1.44reborn`; audits in `D:\work\Forme\espeak1.44reborn`, previous builds in `D:\work\Snapshots\espeak1.44reborn`, and disposable files in `D:\work\Trash\espeak1.44reborn`. Scripts resolve these category paths automatically. Use `C:\work` only if drive D: does not exist.
 
-# eSpeak 1.44.05 Reborn — r40 (32-bit)
+# Mespeak for Windows (32-bit SAPI 5)
 
 This repository is the 32-bit Windows companion to the native 64-bit
 eSpeak r40 project:
@@ -12,6 +12,14 @@ updates, while providing a native Win32 build for compatibility with 32-bit
 applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
+
+## Release r41 / Wydanie r41
+
+Mespeak is the new Windows display name. Installing over the previous release keeps the SAPI voice identifiers, modulation and Vario settings. Vario has a speed multiplier from ×1 to ×10, with ×3 as the default. ×1 uses the ordinary range.
+
+Mespeak to nowa nazwa wersji Windows. Aktualizacja zachowuje identyfikatory głosów SAPI, modulację i ustawienia Vario. Mnożnik można ustawić od ×1 do ×10. Domyślne ×3 zachowuje skalę poprzedniego wydania. ×1 przywraca zwykły zakres.
+
+Polish speech / Wymowa polska: psychiatr… uses a glide in both dictionaries. The standard dictionary reads via as one word. Mydict spells via and selected technical acronyms letter by letter.
 
 ## Release r40 / Wydanie r40
 

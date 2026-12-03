@@ -9,7 +9,7 @@ namespace Vario;
 internal enum AppTheme { Light, Dark }
 internal enum AppLanguage { System, English, Polish }
 internal sealed record VarioSettings(bool SonicBoost, SonicMode SonicMode, AppTheme Theme,
-    AppLanguage Language, bool ShowHints);
+    AppLanguage Language, bool ShowHints, int SonicMultiplier = 3);
 internal sealed record LegacySpeedSettings(bool HasSettings, bool SonicBoost, SonicMode SonicMode);
 internal sealed record LoadedSettings(VarioSettings Value, bool NeedsInitialization, bool MigratedLegacy);
 
@@ -42,12 +42,14 @@ internal sealed class SettingsStore
             ? readLegacy() : new(false, false, SonicMode.Nvda);
         bool defaultBoost = legacy.HasSettings && legacy.SonicBoost;
         SonicMode defaultMode = legacy.HasSettings ? legacy.SonicMode : SonicMode.Smooth;
+        int multiplier = int.TryParse(Read("SonicMultiplier"), NumberStyles.None, CultureInfo.InvariantCulture,
+            out int parsedMultiplier) && parsedMultiplier is >= 1 and <= 10 ? parsedMultiplier : 3;
         VarioSettings settings = new(
             boost switch { "0" => false, "1" => true, _ => defaultBoost },
             mode switch { "0" => SonicMode.Legacy, "1" => SonicMode.Nvda, "2" => SonicMode.Smooth, _ => defaultMode },
             Read("Theme") == "dark" ? AppTheme.Dark : AppTheme.Light,
             Read("Language") switch { "en" => AppLanguage.English, "pl" => AppLanguage.Polish, _ => AppLanguage.System },
-            Read("ShowHints") != "0");
+            Read("ShowHints") != "0", multiplier);
         return new(settings, needsInitialization, needsInitialization && legacy.HasSettings);
     }
 
@@ -63,6 +65,8 @@ internal sealed class SettingsStore
     {
         if (!Enum.IsDefined(settings.SonicMode))
             throw new ArgumentOutOfRangeException(nameof(settings), UiText.InvalidSonicMode);
+        if (settings.SonicMultiplier is < 1 or > 10)
+            throw new ArgumentOutOfRangeException(nameof(settings), UiText.SonicMultiplier);
         if (!Enum.IsDefined(settings.Theme) || !Enum.IsDefined(settings.Language))
             throw new ArgumentOutOfRangeException(nameof(settings), UiText.InvalidPreferences);
 
@@ -77,6 +81,7 @@ internal sealed class SettingsStore
             {
                 ["SonicBoost"] = settings.SonicBoost ? "1" : "0",
                 ["SonicMode"] = ((int)settings.SonicMode).ToString(CultureInfo.InvariantCulture),
+                ["SonicMultiplier"] = settings.SonicMultiplier.ToString(CultureInfo.InvariantCulture),
                 ["Theme"] = settings.Theme == AppTheme.Dark ? "dark" : "light",
                 ["Language"] = settings.Language switch
                 {

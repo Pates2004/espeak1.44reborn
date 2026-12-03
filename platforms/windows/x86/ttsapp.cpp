@@ -109,7 +109,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             0, 0, 0, 0, window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSpeakButton)),
             GetModuleHandleW(nullptr), nullptr);
         HWND edit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT",
-            L"To jest test 32-bitowego silnika eSpeak.",
+            L"To jest test 32-bitowego silnika Mespeak.",
             WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_MULTILINE | ES_AUTOVSCROLL |
                 ES_WANTRETURN | WS_VSCROLL,
             0, 0, 0, 0, window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kTextEdit)),
@@ -180,7 +180,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show_command)
     RegisterClassExW(&window_class);
 
     HWND window = CreateWindowExW(0, window_class.lpszClassName,
-        L"eSpeak SAPI 5 — test x86", WS_OVERLAPPEDWINDOW,
+        L"Mespeak SAPI 5 — test x86", WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 640, 360,
         nullptr, nullptr, instance, nullptr);
     if (window == nullptr) {

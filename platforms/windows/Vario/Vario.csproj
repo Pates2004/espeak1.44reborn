@@ -8,10 +8,10 @@
     <AssemblyName>Vario</AssemblyName>
     <RootNamespace>Vario</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.44.5.40</Version>
-    <FileVersion>1.44.5.40</FileVersion>
+    <Version>1.44.5.41</Version>
+    <FileVersion>1.44.5.41</FileVersion>
     <AssemblyVersion>1.44.5.0</AssemblyVersion>
-    <Product>Vario for eSpeak</Product>
+    <Product>Vario for Mespeak</Product>
     <Authors>Pates2004</Authors>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>

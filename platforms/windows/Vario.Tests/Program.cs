@@ -12,7 +12,7 @@ internal static class Program
     {
         if (arguments.Length is not (3 or 4))
         {
-            Console.Error.WriteLine("Usage: Vario.Tests <repository> <fixture-directory> <UI-culture> [--record-accessibility|--accessibility-only|--failure-tests-only]");
+            Console.Error.WriteLine("Usage: Vario.Tests <repository> <fixture-directory> <UI-culture> [--record-accessibility|--accessibility-only|--failure-tests-only|--settings-only]");
             return 2;
         }
         try
@@ -23,6 +23,14 @@ internal static class Program
             Application.SetCompatibleTextRenderingDefault(false);
             string fixtures = Path.GetFullPath(arguments[1]);
             Directory.CreateDirectory(fixtures);
+            if (arguments.Length == 4 && arguments[3] == "--settings-only")
+            {
+                TestSettings(fixtures);
+                TestLanguageSelection(arguments[2]);
+                TestPendingUi(fixtures);
+                Console.WriteLine($"PASS: {assertions} settings assertions, culture {arguments[2]}.");
+                return 0;
+            }
             if (arguments.Length == 4 && arguments[3] == "--failure-tests-only")
             {
                 FailureAndMetadataTests.Run(Path.GetFullPath(arguments[0]), fixtures, Check);
@@ -64,6 +72,11 @@ internal static class Program
         byte[] bytes = File.ReadAllBytes(fresh.FilePath);
         Check(bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xfe, "Settings are UTF-16LE with a BOM.");
         Check(fresh.Load().Value == initial.Value && !fresh.Load().NeedsInitialization, "Settings round trip through native INI API.");
+        Check(initial.Value.SonicMultiplier == 3, "Legacy and fresh INI files default to ×3.");
+        fresh.Save(initial.Value with { SonicMultiplier = 10 });
+        Check(fresh.Load().Value.SonicMultiplier == 10, "The selected multiplier survives reload.");
+        ExpectFailure<ArgumentOutOfRangeException>(() => fresh.Save(initial.Value with { SonicMultiplier = 11 }));
+        Check(fresh.Load().Value.SonicMultiplier == 10, "An invalid multiplier does not change the file.");
         Check(Directory.GetFiles(Path.GetDirectoryName(fresh.FilePath)!).Length == 1, "No transactional temporary file remains.");
         fresh.Save(initial.Value with { SonicBoost = true });
         Check(fresh.Load().Value.SonicBoost, "An explicitly enabled Sonic preference survives loading.");
@@ -135,6 +148,10 @@ internal static class Program
         installedVoice.Parent!.Expand();
         Field<RadioButton>(form, "sonicModeLegacy").Checked = true;
         Field<CheckBox>(form, "sonicCheck").Checked = false;
+        NumericUpDown multiplier = Field<NumericUpDown>(form, "sonicMultiplier");
+        Check(multiplier.Minimum == 1 && multiplier.Maximum == 10 && multiplier.Value == 3 &&
+            multiplier.AccessibleName.Contains("multiplier"), "The multiplier is labeled and uses the full range.");
+        multiplier.Value = 10;
         var pending = Field<Dictionary<string, int>>(form, "pendingInflections").ToDictionary(pair => pair.Key, pair => pair.Value);
 
         Field<ToolStripMenuItem>(form, "darkThemeItem").PerformClick();
@@ -152,6 +169,8 @@ internal static class Program
             "Pending voice values are not reloaded.");
         Check(Field<RadioButton>(form, "sonicModeLegacy").Checked && !Field<CheckBox>(form, "sonicCheck").Checked,
             "Pending speed controls survive preference changes.");
+        Check(multiplier.Value == 10 && multiplier.AccessibleName.Contains("Mnożnik") &&
+            store.Load().Value.SonicMultiplier == 3, "The multiplier keeps its pending value and localized accessible name.");
         Check(store.Load().Value.SonicMode == SonicMode.Smooth && !store.Load().Value.SonicBoost,
             "Interface changes do not prematurely apply pending speed settings.");
         Check(form.Text.Contains("menedżer") && installedVoice.Text.Contains("modulacja"), "Dynamic UI text changes language.");

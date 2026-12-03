@@ -84,6 +84,7 @@ namespace {
 
 bool sonic_boost_enabled = false;
 SonicSpeed::Mode sonic_mode = SonicSpeed::Mode::Nvda;
+int sonic_multiplier = SonicSpeed::DefaultMultiplier;
 
 struct SpeechOutputState {
 	bool stream_required = false;
@@ -351,7 +352,7 @@ float CurrentOutputRatio()
 {
 	return SonicSpeed::LiveRatio(speech_output->initial_rate,master_rate,
 		speech_output->fragment_rate_adjustment,sonic_boost_enabled,sonic_mode,
-		speech_output->native_prepared,speech_output->preparation_factor,espeakRATE_NORMAL);
+		speech_output->native_prepared,speech_output->preparation_factor,espeakRATE_NORMAL,sonic_multiplier);
 }
 
 int WriteTimedInput(const short* samples, int count)
@@ -601,7 +602,7 @@ int SynthCallback(short *wav, int numsamples, espeak_EVENT *events)
 static int ConvertRate(int new_rate)
 {//=================================
 	return SonicSpeed::NativeRate(speech_output != NULL ? speech_output->initial_rate : master_rate,
-		new_rate,sonic_boost_enabled,sonic_mode);
+		new_rate,sonic_boost_enabled,sonic_mode,sonic_multiplier);
 }  // end of ConvertRate
 
 
@@ -1036,7 +1037,7 @@ HRESULT CTTSEngObj::ProcessFragList(const SPVTEXTFRAG* pTextFragList,
 				}
 				else rate_marker = previous_rate_marker;
 				if(sonic_boost_enabled && sonic_mode == SonicSpeed::Mode::Smooth &&
-					SonicSpeed::SmoothRate(speech_output->initial_rate,state->RateAdj) > SonicSpeed::SmoothThreshold)
+					SonicSpeed::SmoothRate(speech_output->initial_rate,state->RateAdj,sonic_multiplier) > SonicSpeed::SmoothThreshold)
 					speech_output->stream_required = true;
 			}
 
@@ -1223,9 +1224,10 @@ STDMETHODIMP CTTSEngObj::Speak( DWORD dwSpeakFlags,
 	if(FAILED(result))
 		return result;
 	const VarioSettings::SpeedSettings speed_settings = VarioSettings::ReadSpeedSettings();
-	sonic_boost_enabled = speed_settings.boost;
+	sonic_multiplier = speed_settings.multiplier;
+	sonic_boost_enabled = speed_settings.boost && sonic_multiplier > 1;
 	sonic_mode = static_cast<SonicSpeed::Mode>(speed_settings.mode);
-	const int sonic_rate = SonicSpeed::Target(master_rate,sonic_boost_enabled,sonic_mode);
+	const int sonic_rate = SonicSpeed::Target(master_rate,sonic_boost_enabled,sonic_mode,sonic_multiplier);
 	const bool smooth = sonic_boost_enabled && sonic_mode == SonicSpeed::Mode::Smooth;
 	SpeechOutputContext output_context;
 	speech_output->initial_rate = master_rate;

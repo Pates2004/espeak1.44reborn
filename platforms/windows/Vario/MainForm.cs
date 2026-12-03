@@ -46,8 +46,9 @@ internal sealed class MainForm : Form
     private readonly RadioButton sonicModeNvda = new() { AutoSize = true };
     private readonly RadioButton sonicModeLegacy = new() { AutoSize = true };
     private readonly RadioButton sonicModeSmooth = new() { AutoSize = true };
+    private readonly NumericUpDown sonicMultiplier = new() { Minimum = 1, Maximum = 10, Value = 3, Width = 70 };
     private readonly AnnouncingLabel statusLabel = new() { AutoSize = false, AutoEllipsis = true };
-    private readonly Button applyButton = new() { AutoSize = true, TabIndex = 9, Enabled = false };
+    private readonly Button applyButton = new() { AutoSize = true, TabIndex = 10, Enabled = false };
 
     private IReadOnlyList<string> catalogVoices = Array.Empty<string>();
     private IReadOnlyList<string> catalogVariants = Array.Empty<string>();
@@ -56,6 +57,7 @@ internal sealed class MainForm : Form
     private Dictionary<string, int> baselineInflections = new(StringComparer.OrdinalIgnoreCase);
     private bool baselineSonic;
     private SonicMode baselineSonicMode;
+    private int baselineSonicMultiplier;
     private bool loading;
     private bool updatingInflection;
     private bool dirty;
@@ -251,6 +253,14 @@ internal sealed class MainForm : Form
         sonicModes.Controls.Add(sonicModeSmooth);
         sonicModes.Controls.Add(sonicModeNvda);
         sonicModes.Controls.Add(sonicModeLegacy);
+        FlowLayoutPanel sonicMultiplierRow = new() { AutoSize = true, WrapContents = false, TabIndex = 9 };
+        Label sonicMultiplierLabel = new() { Text = UiText.SonicMultiplier, AutoSize = true, Anchor = AnchorStyles.Left };
+        sonicMultiplierLabel.Click += (_, _) => sonicMultiplier.Focus();
+        sonicMultiplier.AccessibleName = UiText.SonicMultiplier;
+        sonicMultiplier.ValueChanged += (_, _) => { if (!loading) UpdateDirty(); };
+        sonicMultiplierRow.Controls.Add(sonicMultiplierLabel);
+        sonicMultiplierRow.Controls.Add(sonicMultiplier);
+        sonicModes.Controls.Add(sonicMultiplierRow);
         sonicModeGroup.Controls.Add(sonicModes);
         root.Controls.Add(sonicModeGroup, 0, 4);
 
@@ -261,8 +271,8 @@ internal sealed class MainForm : Form
             AutoSize = true,
             WrapContents = false
         };
-        Button closeButton = new() { Text = UiText.Close, AutoSize = true, TabIndex = 11 };
-        Button reloadButton = new() { Text = UiText.Reload, AutoSize = true, TabIndex = 10 };
+        Button closeButton = new() { Text = UiText.Close, AutoSize = true, TabIndex = 12 };
+        Button reloadButton = new() { Text = UiText.Reload, AutoSize = true, TabIndex = 11 };
         applyButton.Text = UiText.Apply;
         closeButton.Click += (_, _) => { allowClose = !dirty || Confirm(UiText.ConfirmClose); if (allowClose) Close(); };
         reloadButton.Click += (_, _) => { if (!dirty || Confirm(UiText.ConfirmReload)) LoadData(); };
@@ -276,7 +286,7 @@ internal sealed class MainForm : Form
         statusLabel.Height = 34;
         statusLabel.Dock = DockStyle.Fill;
         statusLabel.AccessibleRole = AccessibleRole.StaticText;
-        statusLabel.TabIndex = 12;
+        statusLabel.TabIndex = 13;
         root.Controls.Add(statusLabel, 0, 6);
 
         AcceptButton = applyButton;
@@ -299,6 +309,8 @@ internal sealed class MainForm : Form
             sonicModeSmooth.Text = UiText.SonicModeSmooth;
             sonicModeNvda.Text = UiText.SonicModeNvda;
             sonicModeLegacy.Text = UiText.SonicModeLegacy;
+            sonicMultiplierLabel.Text = UiText.SonicMultiplier;
+            sonicMultiplier.AccessibleName = UiText.SonicMultiplier;
             closeButton.Text = UiText.Close;
             reloadButton.Text = UiText.Reload;
             applyButton.Text = UiText.Apply;
@@ -443,6 +455,8 @@ internal sealed class MainForm : Form
             RefreshInterfacePreferences();
             baselineSonic = preferences.SonicBoost;
             baselineSonicMode = preferences.SonicMode;
+            baselineSonicMultiplier = preferences.SonicMultiplier;
+            sonicMultiplier.Value = baselineSonicMultiplier;
             sonicCheck.Checked = baselineSonic;
             sonicModeSmooth.Checked = baselineSonicMode == SonicMode.Smooth;
             sonicModeNvda.Checked = baselineSonicMode == SonicMode.Nvda;
@@ -681,7 +695,8 @@ internal sealed class MainForm : Form
             VarioSettings updatedPreferences = preferences with
             {
                 SonicBoost = sonicCheck.Checked,
-                SonicMode = SelectedSonicMode
+                SonicMode = SelectedSonicMode,
+                SonicMultiplier = (int)sonicMultiplier.Value
             };
             VoiceConfiguration[] baseline = baselineInflections.Select(pair => new VoiceConfiguration(pair.Key, pair.Value)).ToArray();
             baselineSettingsRevision = InstallationChanges.Apply(registry, settingsStore, baseline,
@@ -690,6 +705,7 @@ internal sealed class MainForm : Form
             baselineInflections = new Dictionary<string, int>(pendingInflections, StringComparer.OrdinalIgnoreCase);
             baselineSonic = sonicCheck.Checked;
             baselineSonicMode = SelectedSonicMode;
+            baselineSonicMultiplier = updatedPreferences.SonicMultiplier;
             dirty = false;
             SetStatus(UiText.Saved(voices.Length));
         }
@@ -792,6 +808,7 @@ internal sealed class MainForm : Form
     {
         dirty = sonicCheck.Checked != baselineSonic ||
             SelectedSonicMode != baselineSonicMode ||
+            (int)sonicMultiplier.Value != baselineSonicMultiplier ||
             pendingInflections.Count != baselineInflections.Count ||
             pendingInflections.Any(pair => !baselineInflections.TryGetValue(pair.Key, out int value) || value != pair.Value);
     }

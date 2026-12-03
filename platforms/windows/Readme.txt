@@ -1,5 +1,8 @@
-eSpeak 1.44.05 r40 - Windows 32-bit (x86)
+Mespeak 1.44.05 r41 - Windows 32-bit (x86)
 ====================================
+
+r41: Mespeak display name, Sonic multiplier ×1–×10, and Polish dictionary updates.
+r41: Nazwa Mespeak, mnożnik Sonica ×1–×10 i poprawki słownika polskiego.
 
 r40: Polish noun stress corrections include sataniście, pianiście and soliście.
 The default dictionary retains careful verb stress. The complete alternative

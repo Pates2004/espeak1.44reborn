@@ -13,7 +13,7 @@ internal static class UiText
 
     internal static string Pick(string english, string polish) => Polish ? polish : english;
 
-    internal static string Title => Pick("Vario - eSpeak voice manager", "Vario - menedżer głosów eSpeak");
+    internal static string Title => Pick("Vario - Mespeak voice manager", "Vario - menedżer głosów Mespeak");
     internal static string Architecture(string architecture) => Pick(
         $"SAPI edition: {architecture}. Installation: {AppContext.BaseDirectory}",
         $"Wersja SAPI: {architecture}. Instalacja: {AppContext.BaseDirectory}");
@@ -30,8 +30,8 @@ internal static class UiText
     internal static string InflectionGroup => Pick("Voice modulation (inflection)", "Modulacja głosu (inflection)");
     internal static string Inflection => Pick("&Modulation, 0 to 100:", "&Modulacja, od 0 do 100:");
     internal static string InflectionHelp => Pick(
-        "eSpeak pitch range: 0 is monotone, 50 is normal and higher values increase intonation changes.",
-        "Zakres zmian wysokości eSpeak: 0 oznacza głos monotonny, 50 wartość normalną, a wyższe wartości zwiększają intonację.");
+        "Mespeak pitch range: 0 is monotone, 50 is normal and higher values increase intonation changes.",
+        "Zakres zmian wysokości Mespeak: 0 oznacza głos monotonny, 50 wartość normalną, a wyższe wartości zwiększają intonację.");
     internal static string SelectVoiceForInflection => Pick(
         "Select an installed voice, not a language, to edit its modulation.",
         "Wybierz zainstalowany głos, a nie język, aby zmienić jego modulację.");
@@ -48,9 +48,10 @@ internal static class UiText
         "Enable the extended speed range (Sonic)",
         "Włącz rozszerzony zakres prędkości (Sonic)");
     internal static string SonicModeGroup => Pick("Speed boost mode", "Tryb dodatkowego przyspieszania");
+    internal static string SonicMultiplier => Pick("Speed multiplier (×)", "Mnożnik przyspieszenia (×)");
     internal static string SonicModeNvda => Pick(
-        "NVDA-style: triple the speed across the entire range",
-        "Jak w NVDA: trzykrotna prędkość na całej skali");
+        "NVDA-style: multiply the speed across the entire range",
+        "Jak w NVDA: mnożnik prędkości na całej skali");
     internal static string SonicModeSmooth => Pick(
         "Smooth: full range, automatic Sonic above 300 WPM (default for new settings)",
         "Płynny: pełny zakres, automatyczny Sonic powyżej 300 SNM (domyślnie dla nowych ustawień)");
@@ -80,8 +81,8 @@ internal static class UiText
         $"Saved {count} SAPI voice(s). Restart applications using SAPI to refresh their voice lists.",
         $"Zapisano głosy SAPI: {count}. Uruchom ponownie programy korzystające z SAPI, aby odświeżyć ich listy głosów.");
     internal static string LoadFailed => Pick(
-        "Vario could not read this eSpeak installation.",
-        "Vario nie może odczytać tej instalacji eSpeak.");
+        "Vario could not read this Mespeak installation.",
+        "Vario nie może odczytać tej instalacji Mespeak.");
     internal static string SaveFailed => Pick("The changes could not be saved.", "Nie udało się zapisać zmian.");
     internal static string SettingsWriteFailed => Pick(
         "The prepared settings could not be verified. No SAPI voices were changed.",
@@ -123,11 +124,11 @@ internal static class UiText
         $"Cannot create attributes for {name}.",
         $"Nie można utworzyć atrybutów wpisu głosu: {name}.");
     internal static string PhoneConverterUnavailable => Pick(
-        "The eSpeak phone converter could not be opened.",
-        "Nie udało się otworzyć wpisu konwertera fonemów eSpeak.");
+        "The Mespeak phone converter could not be opened.",
+        "Nie udało się otworzyć wpisu konwertera fonemów Mespeak.");
     internal static string PhoneConverterAttributesUnavailable => Pick(
-        "The eSpeak phone converter attributes could not be opened.",
-        "Nie udało się otworzyć atrybutów konwertera fonemów eSpeak.");
+        "The Mespeak phone converter attributes could not be opened.",
+        "Nie udało się otworzyć atrybutów konwertera fonemów Mespeak.");
     internal static string SettingsMenuName => Pick("Settings", "Ustawienia");
     internal static string SettingsMenu => Pick("&Settings", "U&stawienia");
     internal static string ThemeMenu => Pick("&Theme", "&Motyw");
