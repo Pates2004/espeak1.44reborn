@@ -69,16 +69,19 @@ procedure SeedOriginal;
 var Path: String;
 begin
   ConfigureVoiceRegistration(HKEY_CURRENT_USER, HKEY_CURRENT_USER, {#RegistryFixtureView},
-    FixturePrefix + '\Voices', FixturePrefix + '\Converters\eSpeak');
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak', 'VoiceName', 'pl+f3'));
-  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak', 'Inflection', 17));
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_7', 'VoiceName', 'en'));
-  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_7', 'Inflection', 81));
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_99', 'VoiceName', 'pl+m2'));
-  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_99', 'Inflection', 0));
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_custom', 'Keep', 'other-engine'));
+    FixturePrefix + '\Voices', FixturePrefix + '\Converters\MespeakR42');
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak', 'VoiceName', 'pl'));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_1', 'VoiceName', 'en'));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, FixturePrefix + '\Converters\eSpeak\Attributes', 'Language', '415'));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42', 'VoiceName', 'pl+f3'));
+  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42', 'Inflection', 17));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_7', 'VoiceName', 'en'));
+  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_7', 'Inflection', 81));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_99', 'VoiceName', 'pl+m2'));
+  RequireRegistration(RegWriteDWordValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_99', 'Inflection', 0));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_custom', 'Keep', 'other-engine'));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationConverterPath + '\Attributes', 'Language', '415;409'));
-  Path := RegistrationVoicesPath + '\eSpeak\Custom';
+  Path := RegistrationVoicesPath + '\MespeakR42\Custom';
   RequireRegistration(RegWriteStringValue(RegistrationRoot, Path, '', 'Default value'));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, Path, 'Unicode', 'Zażółć gęślą jaźń'));
   RawWrite(Path, 'Binary', 3, FixtureBytes(#0#1#127#255#0));
@@ -89,6 +92,17 @@ begin
   RawWrite(Path, 'Multi', 7, FixtureBytes('a'#0#0#0'b'#0#0#0#0#0));
   Writes := 0;
   FailAfter := -1;
+end;
+
+procedure VerifyOlderRelease;
+var Value: String;
+begin
+  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak', 'VoiceName', Value)
+    and (Value = 'pl'), 'Older Polish token changed');
+  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_1', 'VoiceName', Value)
+    and (Value = 'en'), 'Older English token changed');
+  Check(RegQueryStringValue(RegistrationRoot, FixturePrefix + '\Converters\eSpeak\Attributes', 'Language', Value)
+    and (Value = '415'), 'Older converter changed');
 end;
 
 procedure VerifySnapshot;
@@ -126,11 +140,11 @@ begin
       Check(Data = StoredValues[Index].Data, 'Registry value bytes changed');
     finally ProfileCloseKey(Key); end;
   end;
-  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\eSpeak\NewChild'), 'Added child survived rollback');
-  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_1'), 'Added token survived rollback');
-  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_custom', 'Keep', Value), 'Unmanaged token missing');
+  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42\NewChild'), 'Added child survived rollback');
+  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_1'), 'Added token survived rollback');
+  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_custom', 'Keep', Value), 'Unmanaged token missing');
   Check(Value = 'other-engine', 'Unmanaged token changed');
-  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak\Custom', 'Unicode', Value), 'Unicode value missing');
+  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42\Custom', 'Unicode', Value), 'Unicode value missing');
   Check(Value = 'Zażółć gęślą jaźń', 'Unicode value changed');
 end;
 
@@ -141,35 +155,43 @@ begin
   SeedOriginal;
   CaptureVoiceRegistration;
   VerifySnapshot; // Capturing during preflight must be read-only.
-  Check(IsManagedVoiceToken('eSpeak_7'), 'Numeric token not recognized');
-  Check(not IsManagedVoiceToken('eSpeak_custom'), 'Unmanaged token recognized');
+  Check(IsManagedVoiceToken('MespeakR42_7'), 'Numeric token not recognized');
+  Check(not IsManagedVoiceToken('MespeakR42_custom'), 'Unmanaged token recognized');
+  Check(not IsManagedVoiceToken('eSpeak_1'), 'Older numeric token recognized');
+  VerifyOlderRelease;
   for Failure := 1 to 3 do
   begin
     SetArrayLength(PlannedVoices, 0);
     PlanVoiceLine(' en  PL+F3' + #9 + 'en-us en ');
     Check(GetArrayLength(PlannedVoices) = 3, 'Whitespace/duplicate voice plan');
-    Check(PlannedVoices[0].Token = 'eSpeak_7', 'Surviving English token changed');
+    Check(PlannedVoices[0].Token = 'MespeakR42_7', 'Surviving English token changed');
     Check(PlannedVoices[0].Inflection = 81, 'English modulation changed');
-    Check(PlannedVoices[1].Token = 'eSpeak', 'Case-insensitive Polish token changed');
+    Check(PlannedVoices[1].Token = 'MespeakR42', 'Case-insensitive Polish token changed');
     Check(PlannedVoices[1].Inflection = 17, 'Polish modulation changed');
-    Check(PlannedVoices[2].Token = 'eSpeak_1', 'New voice reused removed token');
+    Check(PlannedVoices[2].Token = 'MespeakR42_1', 'New voice reused removed token');
     Writes := 0;
     FailAfter := Failure;
     Raised := False;
     try ApplyVoiceRegistration; except Raised := True; end;
     Check(Raised, 'Injected failure was ignored');
     VerifySnapshot;
+    VerifyOlderRelease;
   end;
   Writes := 0;
   FailAfter := -1;
   ApplyVoiceRegistration;
-  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_99'), 'Removed voice survived');
-  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_7', 'VoiceName', Value), 'Retained English missing');
+  Check(not RegKeyExists(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_99'), 'Removed voice survived');
+  Check(RegQueryStringValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_7', 'VoiceName', Value), 'Retained English missing');
   Check(Value = 'en', 'Retained English identity changed');
-  Check(RegQueryDWordValue(RegistrationRoot, RegistrationVoicesPath + '\eSpeak_7', 'Inflection', Inflection), 'Retained modulation missing');
+  Check(RegQueryDWordValue(RegistrationRoot, RegistrationVoicesPath + '\MespeakR42_7', 'Inflection', Inflection), 'Retained modulation missing');
   Check(Inflection = 81, 'Retained modulation changed');
+  VerifyOlderRelease;
   RestoreVoiceRegistration; // A later canceled/failed stage must also restore.
   VerifySnapshot;
+  ClearVoiceRegistration;
+  Check(GetArrayLength(ManagedVoiceTokens) = 0, 'Uninstall left managed tokens');
+  Check(not RegKeyExists(RegistrationRoot, RegistrationConverterPath), 'Uninstall left its converter');
+  VerifyOlderRelease;
 
   ConfigureVoiceRegistration(HKEY_CURRENT_USER, HKEY_CURRENT_USER, {#RegistryFixtureView},
     FixturePrefix + '\FreshVoices', FixturePrefix + '\FreshConverter');

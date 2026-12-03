@@ -13,7 +13,7 @@ internal static class UiText
 
     internal static string Pick(string english, string polish) => Polish ? polish : english;
 
-    internal static string Title => Pick("Vario - Mespeak voice manager", "Vario - menedżer głosów Mespeak");
+    internal static string Title => Pick("Vario - Mespeak r42 voice manager", "Vario - menedżer głosów Mespeak r42");
     internal static string Architecture(string architecture) => Pick(
         $"SAPI edition: {architecture}. Installation: {AppContext.BaseDirectory}",
         $"Wersja SAPI: {architecture}. Instalacja: {AppContext.BaseDirectory}");

@@ -25,7 +25,7 @@ internal sealed class SettingsStore
         FilePath = Path.Combine(Path.GetFullPath(installationDirectory), "vario.ini");
         this.readLegacy = readLegacy;
         this.changeLockName = changeLockName ?? (Environment.Is64BitProcess
-            ? @"Local\Pates2004.eSpeak.Vario.Registry64" : @"Local\Pates2004.eSpeak.Vario.Registry32");
+            ? @"Local\Pates2004.MespeakR42.Vario.Registry64" : @"Local\Pates2004.MespeakR42.Vario.Registry32");
     }
 
     internal IDisposable AcquireChangeLock() => InstallationChangeLock.Acquire(changeLockName);

@@ -5,10 +5,9 @@
 #include <objbase.h>
 #include <new>
 
-#include "TtsEng.h"
+#include "mespeak_class.h"
 #include "TtsEngObj.h"
 
-#include "TtsEng_i.c"
 
 volatile LONG g_module_object_count = 0;
 static volatile LONG g_server_lock_count = 0;
@@ -97,7 +96,7 @@ HRESULT SetRegistryString(HKEY root, const wchar_t* subkey,
     HKEY key = nullptr;
     const LSTATUS create_status = RegCreateKeyExW(
         root, subkey, 0, nullptr, REG_OPTION_NON_VOLATILE,
-        KEY_SET_VALUE | KEY_WOW64_64KEY, nullptr, &key, nullptr);
+        KEY_SET_VALUE, nullptr, &key, nullptr);
     if (create_status != ERROR_SUCCESS)
         return HRESULT_FROM_WIN32(create_status);
 
@@ -121,12 +120,12 @@ HRESULT RegisterServer()
         return HRESULT_FROM_WIN32(GetLastError());
 
     constexpr wchar_t kClsidKey[] =
-        L"CLSID\\{BE985C8D-BE32-4A22-AA93-55C16A6D1D91}";
+        L"CLSID\\{" MESPEAK_ENGINE_UUID L"}";
     constexpr wchar_t kInprocKey[] =
-        L"CLSID\\{BE985C8D-BE32-4A22-AA93-55C16A6D1D91}\\InprocServer32";
+        L"CLSID\\{" MESPEAK_ENGINE_UUID L"}\\InprocServer32";
 
     HRESULT result = SetRegistryString(HKEY_CLASSES_ROOT, kClsidKey, nullptr,
-                                       L"Mespeak SAPI 5 Engine (32-bit)");
+                                       L"Mespeak r42 SAPI 5 Engine (32-bit)");
     if (SUCCEEDED(result))
         result = SetRegistryString(HKEY_CLASSES_ROOT, kInprocKey, nullptr, module_path);
     if (SUCCEEDED(result))
@@ -139,7 +138,7 @@ HRESULT UnregisterServer()
 {
     const LSTATUS status = RegDeleteTreeW(
         HKEY_CLASSES_ROOT,
-        L"CLSID\\{BE985C8D-BE32-4A22-AA93-55C16A6D1D91}");
+        L"CLSID\\{" MESPEAK_ENGINE_UUID L"}");
     return (status == ERROR_SUCCESS || status == ERROR_FILE_NOT_FOUND)
         ? S_OK : HRESULT_FROM_WIN32(status);
 }
@@ -188,7 +187,7 @@ STDAPI DllGetClassObject(REFCLSID rclsid, REFIID riid, void** ppvObject)
 {
     if (ppvObject == nullptr) return E_POINTER;
     *ppvObject = nullptr;
-    if (rclsid != CLSID_SampleTTSEngine) return CLASS_E_CLASSNOTAVAILABLE;
+    if (rclsid != __uuidof(MespeakEngineClass)) return CLASS_E_CLASSNOTAVAILABLE;
 
     TtsClassFactory* factory = new (std::nothrow) TtsClassFactory();
     if (factory == nullptr) return E_OUTOFMEMORY;

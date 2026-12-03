@@ -1,4 +1,7 @@
 // Transactional managed-token registration, shared with an isolated fixture.
+const
+  MespeakTokenPrefix = 'MespeakR42';
+
 type
   // Inno Setup 6's script process is 32-bit, including for the 64-bit view.
   HKEY = Integer;
@@ -77,13 +80,15 @@ begin
 end;
 
 function IsManagedVoiceToken(Name: String): Boolean;
-var Index: Integer;
+var Index, SuffixStart: Integer; Prefix: String;
 begin
   Name := Lowercase(Name);
-  Result := Name = 'espeak';
+  Prefix := Lowercase(MespeakTokenPrefix);
+  Result := Name = Prefix;
   if Result then Exit;
-  if (Copy(Name, 1, 7) <> 'espeak_') or (Length(Name) < 8) then Exit;
-  for Index := 8 to Length(Name) do
+  SuffixStart := Length(Prefix) + 2;
+  if (Copy(Name, 1, SuffixStart - 1) <> Prefix + '_') or (Length(Name) < SuffixStart) then Exit;
+  for Index := SuffixStart to Length(Name) do
     if (Name[Index] < '0') or (Name[Index] > '9') then Exit;
   Result := True;
 end;
@@ -187,13 +192,19 @@ begin
     RequireRegistration(RegDeleteKeyIncludingSubkeys(RegistrationRoot, Path));
 end;
 
-procedure RestoreVoiceRegistration;
-var Names: TArrayOfString; Index: Integer; Key: HKEY; Disposition, Information: Cardinal;
+procedure ClearVoiceRegistration;
+var Names: TArrayOfString; Index: Integer;
 begin
   Names := ManagedVoiceTokens;
   for Index := 0 to GetArrayLength(Names) - 1 do
     DeleteRegistrationTree(RegistrationVoicesPath + '\' + Names[Index]);
   DeleteRegistrationTree(RegistrationConverterPath);
+end;
+
+procedure RestoreVoiceRegistration;
+var Index: Integer; Key: HKEY; Disposition, Information: Cardinal;
+begin
+  ClearVoiceRegistration;
   for Index := 0 to GetArrayLength(StoredKeys) - 1 do
   begin
     RequireRegistration(ProfileCreateKey(RegistrationNativeRoot, StoredKeys[Index].Path, 0, 0, 0,
@@ -257,7 +268,8 @@ begin
   begin
     Candidate := 0;
     repeat
-      if Candidate = 0 then Token := 'eSpeak' else Token := 'eSpeak_' + IntToStr(Candidate);
+      Token := MespeakTokenPrefix;
+      if Candidate > 0 then Token := Token + '_' + IntToStr(Candidate);
       Candidate := Candidate + 1;
     until not TokenReserved(Token);
   end;

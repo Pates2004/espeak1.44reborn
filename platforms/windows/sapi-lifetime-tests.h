@@ -1,3 +1,4 @@
+#include "windows_sapi/mespeak_class.h"
 // Bounded lifetime checks shared by the x64 and x86 synthesis test executable.
 // No registry token, system registration, UI or audio device is used.
 #include <psapi.h>
@@ -43,7 +44,7 @@ static LONG WINAPI ReportLifetimeException(EXCEPTION_POINTERS* exception) {
 using CanUnloadFunction = HRESULT(STDAPICALLTYPE*)();
 using GetFactoryFunction = HRESULT(STDAPICALLTYPE*)(REFCLSID, REFIID, void**);
 static const CLSID LifetimeEngineClsid =
-    {0xBE985C8D, 0xBE32, 0x4A22, {0xAA, 0x93, 0x55, 0xC1, 0x6A, 0x6D, 0x1D, 0x91}};
+    __uuidof(MespeakEngineClass);
 
 class MemoryVoiceToken final : public ISpObjectToken {
     ULONG references_ = 1;
@@ -137,6 +138,47 @@ static bool SpeakLifetime(ISpTTSEngine* engine, CanUnloadFunction canUnload, con
     for (BYTE sample : site.audio) nonzero |= sample != 0;
     return result == S_OK && nonzero && site.audio.size() > 1000 && site.moduleStayedBusy &&
         site.ValidateEvents(false) && (!wavePath || WriteWave(wavePath, site.audio));
+}
+
+static bool RunSapiCoexistence(const wchar_t* currentPath, const wchar_t* olderPath,
+                              const wchar_t* currentData, const wchar_t* olderData) {
+    const CLSID olderClass = {0xBE985C8D, 0xBE32, 0x4A22, {0xAA, 0x93, 0x55, 0xC1, 0x6A, 0x6D, 0x1D, 0x91}};
+    if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED))) return false;
+    HMODULE current = LoadLibraryW(currentPath);
+    HMODULE older = LoadLibraryW(olderPath);
+    bool passed = current && older && current != older;
+    if (passed) {
+        MemoryVoiceToken currentToken(currentData), olderToken(olderData);
+        const auto currentFactory = reinterpret_cast<GetFactoryFunction>(GetProcAddress(current, "DllGetClassObject"));
+        const auto olderFactory = reinterpret_cast<GetFactoryFunction>(GetProcAddress(older, "DllGetClassObject"));
+        const auto currentUnload = reinterpret_cast<CanUnloadFunction>(GetProcAddress(current, "DllCanUnloadNow"));
+        const auto olderUnload = reinterpret_cast<CanUnloadFunction>(GetProcAddress(older, "DllCanUnloadNow"));
+        auto create = [](GetFactoryFunction getFactory, const CLSID& clsid, MemoryVoiceToken& token) {
+            IClassFactory* factory = nullptr;
+            if (!getFactory || FAILED(getFactory(clsid, IID_IClassFactory, reinterpret_cast<void**>(&factory))))
+                return static_cast<ISpTTSEngine*>(nullptr);
+            ISpTTSEngine* engine = CreateLifetimeEngine(factory, token);
+            factory->Release();
+            return engine;
+        };
+        ISpTTSEngine* currentEngine = create(currentFactory, LifetimeEngineClsid, currentToken);
+        ISpTTSEngine* olderEngine = create(olderFactory, olderClass, olderToken);
+        ISpTTSEngine* swappedEngine = create(currentFactory, olderClass, olderToken);
+        passed = currentEngine && olderEngine && !swappedEngine && currentUnload && olderUnload &&
+            SpeakLifetime(olderEngine, olderUnload, nullptr) && SpeakLifetime(currentEngine, currentUnload, nullptr);
+        if (swappedEngine) swappedEngine->Release();
+        if (currentEngine) currentEngine->Release();
+        if (passed) passed = currentUnload() == S_OK && olderUnload() == S_FALSE;
+        FreeLibrary(current);
+        current = nullptr;
+        if (passed) passed = SpeakLifetime(olderEngine, olderUnload, nullptr);
+        if (olderEngine) olderEngine->Release();
+        if (passed) passed = olderUnload() == S_OK && currentToken.References() == 1 && olderToken.References() == 1;
+    }
+    if (older) FreeLibrary(older);
+    if (current) FreeLibrary(current);
+    CoUninitialize();
+    return passed;
 }
 
 static bool CheckFactoryOnOtherThread(GetFactoryFunction getFactory, CanUnloadFunction canUnload) {

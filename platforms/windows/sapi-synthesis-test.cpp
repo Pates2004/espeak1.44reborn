@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "windows_sapi/mespeak_class.h"
 #include <sapi.h>
 #include <sapiddk.h>
 #include <stdio.h>
@@ -234,6 +235,8 @@ int wmain(int argc, wchar_t** argv) {
     // Caller provides a dedicated build directory, source data and output WAV.
     // No registration or replacement of the installed synthesizer is needed.
     if (argc != 5 && argc != 6) return 1;
+    if (argc == 6 && wcscmp(argv[5], L"coexist") == 0)
+        return RunSapiCoexistence(argv[1], argv[2], argv[3], argv[4]) ? 0 : 12;
     if (argc == 6 && wcscmp(argv[5], L"lifecycle") == 0)
         return RunSapiLifetimeTests(argv[1], argv[2], argv[3]) ? 0 : 10;
     if (argc == 6 && wcscmp(argv[5], L"api-lifecycle") == 0)
@@ -244,7 +247,7 @@ int wmain(int argc, wchar_t** argv) {
     using FactoryFunction = HRESULT(STDAPICALLTYPE*)(REFCLSID, REFIID, void**);
     auto get_factory = reinterpret_cast<FactoryFunction>(GetProcAddress(module, "DllGetClassObject"));
     if (!get_factory) return 4;
-    const CLSID clsid = {0xBE985C8D, 0xBE32, 0x4A22, {0xAA, 0x93, 0x55, 0xC1, 0x6A, 0x6D, 0x1D, 0x91}};
+    const CLSID clsid = __uuidof(MespeakEngineClass);
     IClassFactory* factory = nullptr;
     ISpTTSEngine* engine = nullptr;
     HRESULT result = get_factory(clsid, IID_IClassFactory, reinterpret_cast<void**>(&factory));

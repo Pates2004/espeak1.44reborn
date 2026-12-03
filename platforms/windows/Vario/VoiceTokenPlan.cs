@@ -5,6 +5,8 @@ internal sealed record PlannedVoice(string TokenName, VoiceConfiguration Configu
 
 internal static class VoiceTokenPlan
 {
+    internal const string TokenPrefix = "MespeakR42";
+
     internal static IReadOnlyList<PlannedVoice> Create(IReadOnlyList<RegisteredVoice> existing,
         IReadOnlyList<VoiceConfiguration> requested)
     {
@@ -24,7 +26,7 @@ internal static class VoiceTokenPlan
             {
                 do
                 {
-                    token = nextIndex == 0 ? "eSpeak" : $"eSpeak_{nextIndex}";
+                    token = nextIndex == 0 ? TokenPrefix : $"{TokenPrefix}_{nextIndex}";
                     nextIndex = checked(nextIndex + 1);
                 } while (!reserved.Add(token));
             }

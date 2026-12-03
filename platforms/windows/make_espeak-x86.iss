@@ -9,33 +9,32 @@
 
 [Setup]
 AppName=Mespeak
-AppId={{B0E0EE35-0C47-4C1A-A37D-82D12B0A6C32}
+AppId={{48B4D8A5-218A-41F4-A67E-456658611155}
 AppVersion=1.44.05
-AppVerName=Mespeak version 1.44.05 r41 (32-bit)
+AppVerName=Mespeak version 1.44.05 r42 (32-bit)
 AppCopyright=Licensed under GNU General Public License version 3.   (See file License.txt for details).
 WizardStyle=modern
 LicenseFile=..\..\License.txt
 PrivilegesRequired=admin
+SetupMutex=Global\MespeakSapiSetup
 ArchitecturesAllowed=x86compatible
 
-DefaultDirName={autopf}\Mespeak
-DefaultGroupName=Mespeak
+DefaultDirName={autopf}\Mespeak r42
+DefaultGroupName=Mespeak r42
 UsePreviousGroup=no
 OutputDir={#InstallerDir}
-OutputBaseFilename=setup_mespeak-1.44.05-x86-r41
+OutputBaseFilename=setup_mespeak-1.44.05-x86-r42
 Compression=lzma2/ultra64
 SolidCompression=yes
 ShowLanguageDialog=auto
 UninstallDisplayIcon={app}\TTSApp.exe
-VersionInfoVersion=1.44.5.41
+VersionInfoVersion=1.44.5.42
 VersionInfoProductName=Mespeak
-VersionInfoDescription=Mespeak 1.44.05 r41 native 32-bit installer
+VersionInfoDescription=Mespeak 1.44.05 r42 native 32-bit installer
 
 [InstallDelete]
-Type: files; Name: "{app}\espeak.dll"
-Type: filesandordirs; Name: "{app}\espeak-data\voices\test"
 Type: files; Name: "{app}\Vario.exe"; Check: ShouldRemoveVario
-Type: files; Name: "{group}\Vario - Mespeak voice manager (32-bit).lnk"; Check: ShouldRemoveVario
+Type: files; Name: "{group}\Vario - Mespeak voice manager r42 (32-bit).lnk"; Check: ShouldRemoveVario
 
 [Dirs]
 Name: "{app}\espeak-data\soundicons"
@@ -54,10 +53,10 @@ Source: "{#PackageDir}\License.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PackageDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Mespeak SAPI test (32-bit)"; Filename: "{app}\TTSApp.exe"; WorkingDir: "{app}"
-Name: "{group}\Vario - Mespeak voice manager (32-bit)"; Filename: "{app}\Vario.exe"; WorkingDir: "{app}"; Check: ShouldInstallVario
-Name: "{group}\Mespeak documentation (32-bit)"; Filename: "{app}\docs\index.html"
-Name: "{group}\Uninstall Mespeak (32-bit)"; Filename: "{uninstallexe}"
+Name: "{group}\Mespeak SAPI test r42 (32-bit)"; Filename: "{app}\TTSApp.exe"; WorkingDir: "{app}"
+Name: "{group}\Vario - Mespeak voice manager r42 (32-bit)"; Filename: "{app}\Vario.exe"; WorkingDir: "{app}"; Check: ShouldInstallVario
+Name: "{group}\Mespeak documentation r42 (32-bit)"; Filename: "{app}\docs\index.html"
+Name: "{group}\Uninstall Mespeak r42 (32-bit)"; Filename: "{uninstallexe}"
 
 
 [Languages]
@@ -89,6 +88,8 @@ GenderReadFailed=The voice definition could not be read: %1
 RegistrationFailed=The SAPI voice settings could not be updated.
 RegistrationRollbackFailed=The previous SAPI voice settings could not be fully restored. Run the installer again to repair the registration.
 TooManyRegistrationVoices=Select at most 200 SAPI voices.
+InstallationDirectoryInUse=Choose an empty directory outside any existing Mespeak or eSpeak installation.
+InstallationDirectoryChanged=Use the existing installation directory to reinstall Mespeak r42: %1
 
 pl.v1=Wybierz głosy, które mają zostać zainstalowane
 pl.v2=lub naciśnij Enter, aby przyjąć wartości domyślne
@@ -101,6 +102,8 @@ pl.GenderReadFailed=Nie można odczytać definicji głosu: %1
 pl.RegistrationFailed=Nie można zaktualizować ustawień głosów SAPI.
 pl.RegistrationRollbackFailed=Nie udało się w pełni przywrócić poprzednich ustawień głosów SAPI. Uruchom instalator ponownie, aby naprawić rejestrację.
 pl.TooManyRegistrationVoices=Wybierz najwyżej 200 głosów SAPI.
+pl.InstallationDirectoryInUse=Wybierz pusty folder poza istniejącymi instalacjami Mespeak i eSpeak.
+pl.InstallationDirectoryChanged=Aby ponownie zainstalować Mespeak r42, użyj dotychczasowego folderu: %1
 
 fr.v1=Sélectionnez les voix à installer
 fr.v2=ou appuyez sur Entrée pour accepter les valeurs par défaut.
@@ -118,17 +121,16 @@ var
   VarioPage: TInputOptionWizardPage;
 
 const
-  sEspeak = 'Mespeak-';
-  RegVoice1 = 'Software\Microsoft\Speech\Voices\Tokens\eSpeak';
+  VoiceDisplayPrefix = 'Mespeak r42 - ';
   RegPhConv = 'Software\Microsoft\Speech\PhoneConverters\Tokens';
-  RegUninstall = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{B0E0EE35-0C47-4C1A-A37D-82D12B0A6C32}_is1';
+  RegUninstall = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{48B4D8A5-218A-41F4-A67E-456658611155}_is1';
 
 #include "voice-registration.iss"
 
 procedure ConfigureRegistration;
 begin
   ConfigureVoiceRegistration(HKEY_LOCAL_MACHINE_32, HKEY_LOCAL_MACHINE, $200,
-    'Software\Microsoft\Speech\Voices\Tokens', RegPhConv + '\eSpeak');
+    'Software\Microsoft\Speech\Voices\Tokens', RegPhConv + '\' + MespeakTokenPrefix);
 end;
 
 
@@ -298,30 +300,24 @@ begin
 end;
 
 
-// Use an installed converter when it already supports this exact language.
-function CheckPhoneConvertors(Lcode: String): Integer;
-var
-  Convertors: TArrayOfString;
-  Index: Integer;
-  Languages: String;
+procedure SetPhoneConvertor(Lcode: String);
+var Convertors: TArrayOfString; Index: Integer; Path, Map, Languages: String;
 begin
-  Result := 0;
+  // Keep the installed language-specific maps. A fallback from an older
+  // Mespeak release can disappear when that release is uninstalled.
   if RegGetSubkeyNames(RegistrationRoot, RegPhConv, Convertors) then
     for Index := 0 to GetArrayLength(Convertors) - 1 do
-      if RegQueryStringValue(RegistrationRoot, RegPhConv + '\' + Convertors[Index] +
-        '\Attributes', 'Language', Languages) then
-        if Pos(';' + Uppercase(Lcode) + ';', ';' + Uppercase(Languages) + ';') > 0 then
-          Result := 1;
-end;
-
-procedure SetPhoneConvertor(Lcode: String);
-var Languages: String;
-begin
-  if CheckPhoneConvertors(Lcode) <> 0 then Exit;
+    begin
+      Path := RegPhConv + '\' + Convertors[Index];
+      if RegQueryStringValue(RegistrationRoot, Path, 'PhoneMap', Map) and
+        (Map <> '- 0001') and
+        RegQueryStringValue(RegistrationRoot, Path + '\Attributes', 'Language', Languages) and
+        (Pos(';' + Uppercase(Lcode) + ';', ';' + Uppercase(Languages) + ';') > 0) then Exit;
+    end;
   Languages := '';
   RegQueryStringValue(RegistrationRoot, RegistrationConverterPath + '\Attributes',
     'Language', Languages);
-  // Keep changes inside the eSpeak-owned tree covered by the rollback snapshot.
+  if Pos(';' + Uppercase(Lcode) + ';', ';' + Uppercase(Languages) + ';') > 0 then Exit;
   RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationConverterPath,
     'CLSID', '{9185F743-1143-4C28-86B5-BFF14F20E5C8}'));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, RegistrationConverterPath,
@@ -343,13 +339,13 @@ begin
   AttributesPath := TokenPath + '\Attributes';
   if Voice = 'default' then VoiceUC := 'default' else VoiceUC := Uppercase(Voice);
 
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, TokenPath, '', sEspeak + VoiceUC));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, TokenPath, '', VoiceDisplayPrefix + VoiceUC));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, TokenPath, 'CLSID',
-    '{BE985C8D-BE32-4A22-AA93-55C16A6D1D91}'));
+    '{A8E3B001-6A0D-43AA-8D41-080AAA307421}'));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, TokenPath, 'Path', ExpandConstant('{app}')));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, TokenPath, 'VoiceName', Voice));
   RequireRegistration(RegWriteDWordValue(RegistrationRoot, TokenPath, 'Inflection', Inflection));
-  RequireRegistration(RegWriteStringValue(RegistrationRoot, AttributesPath, 'Name', sEspeak + Voice));
+  RequireRegistration(RegWriteStringValue(RegistrationRoot, AttributesPath, 'Name', VoiceDisplayPrefix + VoiceUC));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, AttributesPath, 'Gender', Gender));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, AttributesPath, 'Age', 'Adult'));
   RequireRegistration(RegWriteStringValue(RegistrationRoot, AttributesPath, 'Language', Lcode));
@@ -370,6 +366,47 @@ end;
 
 
 
+function CheckInstallationDirectory(Path: String): String;
+var
+  ExistingPath, Parent: String;
+  Entry: TFindRec;
+begin
+  Result := '';
+  Path := RemoveBackslashUnlessRoot(Path);
+  if RegQueryStringValue(RegistrationRoot, RegUninstall, 'InstallLocation', ExistingPath) and
+    (ExistingPath <> '') then
+  begin
+    if CompareText(Path, RemoveBackslashUnlessRoot(ExistingPath)) <> 0 then
+      Result := FmtMessage(CustomMessage('InstallationDirectoryChanged'), [ExistingPath]);
+    Exit;
+  end;
+
+  Parent := Path;
+  repeat
+    if FileExists(AddBackslash(Parent) + 'espeak_sapi.dll') or
+       FileExists(AddBackslash(Parent) + 'espeak.dll') then
+    begin
+      Result := CustomMessage('InstallationDirectoryInUse');
+      Exit;
+    end;
+    ExistingPath := Parent;
+    Parent := ExtractFileDir(Parent);
+  until (Parent = '') or (Parent = ExistingPath);
+
+  if FindFirst(AddBackslash(Path) + '*', Entry) then
+    try
+      repeat
+        if (Entry.Name <> '.') and (Entry.Name <> '..') then
+        begin
+          Result := CustomMessage('InstallationDirectoryInUse');
+          Exit;
+        end;
+      until not FindNext(Entry);
+    finally
+      FindClose(Entry);
+    end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Field: Integer;
 begin
@@ -378,6 +415,8 @@ begin
     // The user has accepted installation. Snapshot immediately before mutation,
     // not while the welcome/license pages are still open.
     ConfigureRegistration;
+    Result := CheckInstallationDirectory(WizardDirValue);
+    if Result <> '' then Exit;
     CaptureVoiceRegistration;
     for Field := 0 to 4 do PlanVoiceLine(Page.Values[Field]);
   except
@@ -458,16 +497,6 @@ begin
   end;
 end;
 
-procedure ClearRegistry;
-var Names: TArrayOfString; Index: Integer;
-begin
-  ConfigureRegistration;
-  Names := ManagedVoiceTokens;
-  for Index := 0 to GetArrayLength(Names) - 1 do
-    DeleteRegistrationTree(RegistrationVoicesPath + '\' + Names[Index]);
-  DeleteRegistrationTree(RegistrationConverterPath);
-end;
-
 function InitializeSetup: Boolean;
 begin
   // Opening or canceling the wizard must not change installed voices.
@@ -482,7 +511,11 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   // This stage is reached only after the user accepts actual uninstallation.
-  if CurUninstallStep = usPostUninstall then ClearRegistry;
+  if CurUninstallStep = usPostUninstall then
+  begin
+    ConfigureRegistration;
+    ClearVoiceRegistration;
+  end;
 end;
 
 

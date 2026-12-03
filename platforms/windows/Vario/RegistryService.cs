@@ -21,10 +21,11 @@ internal sealed class RegistryService : IVoiceRegistry
 {
     private const string VoicesKey = @"SOFTWARE\Microsoft\Speech\Voices\Tokens";
     private const string PhoneConvertersKey = @"SOFTWARE\Microsoft\Speech\PhoneConverters\Tokens";
+    private const string PhoneConverterKey = PhoneConvertersKey + @"\" + VoiceTokenPlan.TokenPrefix;
     private const string SettingsKey = @"SOFTWARE\eSpeak\Vario";
-    private const string EngineClsid = "{BE985C8D-BE32-4A22-AA93-55C16A6D1D91}";
+    private const string EngineClsid = "{A8E3B001-6A0D-43AA-8D41-080AAA307421}";
     private const string PhoneConverterClsid = "{9185F743-1143-4C28-86B5-BFF14F20E5C8}";
-    private static readonly Regex TokenNamePattern = new(@"^eSpeak(?:_\d+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex TokenNamePattern = new("^" + VoiceTokenPlan.TokenPrefix + @"(?:_[0-9]+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private readonly RegistryKey machine;
 
     internal RegistryService()
@@ -96,7 +97,7 @@ internal sealed class RegistryService : IVoiceRegistry
     }
 
     public IVoiceRegistrySnapshot CaptureSnapshot() => RegistryStateSnapshot.Capture(machine,
-        VoicesKey, PhoneConvertersKey + @"\eSpeak", TokenNamePattern);
+        VoicesKey, PhoneConverterKey, TokenNamePattern);
 
     public void Apply(IReadOnlyList<VoiceConfiguration> requestedVoices)
     {
@@ -153,7 +154,7 @@ internal sealed class RegistryService : IVoiceRegistry
             ?? throw new InvalidOperationException(UiText.CannotCreateVoiceToken(keyName));
         string displayVoice = voice.Equals("default", StringComparison.OrdinalIgnoreCase)
             ? "default" : voice.ToUpperInvariant();
-        token.SetValue(string.Empty, "Mespeak-" + displayVoice, RegistryValueKind.String);
+        token.SetValue(string.Empty, "Mespeak r42 - " + displayVoice, RegistryValueKind.String);
         token.SetValue("CLSID", EngineClsid, RegistryValueKind.String);
         token.SetValue("Path", AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar), RegistryValueKind.String);
         token.SetValue("VoiceName", voice, RegistryValueKind.String);
@@ -161,7 +162,7 @@ internal sealed class RegistryService : IVoiceRegistry
 
         using RegistryKey attributes = token.CreateSubKey("Attributes", writable: true)
             ?? throw new InvalidOperationException(UiText.CannotCreateVoiceAttributes(keyName));
-        attributes.SetValue("Name", "Mespeak-" + voice, RegistryValueKind.String);
+        attributes.SetValue("Name", "Mespeak r42 - " + displayVoice, RegistryValueKind.String);
         attributes.SetValue("Gender", gender, RegistryValueKind.String);
         attributes.SetValue("Age", "Adult", RegistryValueKind.String);
         attributes.SetValue("Language", LanguageFromVoice(voice), RegistryValueKind.String);
@@ -170,7 +171,19 @@ internal sealed class RegistryService : IVoiceRegistry
 
     private void EnsurePhoneConverter(string languageCode)
     {
-        using RegistryKey converter = machine.CreateSubKey(PhoneConvertersKey + @"\eSpeak", writable: true)
+        using RegistryKey? converters = machine.OpenSubKey(PhoneConvertersKey);
+        foreach (string name in converters?.GetSubKeyNames() ?? Array.Empty<string>())
+        {
+            using RegistryKey? installed = converters!.OpenSubKey(name);
+            if (installed?.GetValue("PhoneMap") is not string map || map == "- 0001")
+                continue;
+            using RegistryKey? installedAttributes = installed.OpenSubKey("Attributes");
+            if (installedAttributes?.GetValue("Language") is string supported &&
+                supported.Split(';').Contains(languageCode, StringComparer.OrdinalIgnoreCase))
+                return;
+        }
+
+        using RegistryKey converter = machine.CreateSubKey(PhoneConverterKey, writable: true)
             ?? throw new InvalidOperationException(UiText.PhoneConverterUnavailable);
         converter.SetValue("CLSID", PhoneConverterClsid, RegistryValueKind.String);
         converter.SetValue("PhoneMap", "- 0001", RegistryValueKind.String);

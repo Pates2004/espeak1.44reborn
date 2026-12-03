@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include "../windows_sapi/mespeak_class.h"
 #include <sapi.h>
 #include <sapiddk.h>
 #include <stdio.h>
@@ -55,7 +56,7 @@ int wmain(int argc, wchar_t** argv)
     }
 
     const CLSID engine_clsid =
-        {0xBE985C8D, 0xBE32, 0x4A22, {0xAA, 0x93, 0x55, 0xC1, 0x6A, 0x6D, 0x1D, 0x91}};
+        __uuidof(MespeakEngineClass);
     IClassFactory* factory = nullptr;
     HRESULT result = get_class_object(engine_clsid, IID_IClassFactory,
                                       reinterpret_cast<void**>(&factory));
