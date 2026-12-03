@@ -291,7 +291,9 @@ int wmain(int argc, wchar_t** argv) {
     if (argc == 6 && wcscmp(argv[5], L"abortfirst") == 0) site.abortThreshold = 0;
     if (argc == 6 && (wcscmp(argv[5], L"partialwrite") == 0 ||
         wcscmp(argv[5], L"abortpartial") == 0)) site.writeLimit = 510;
-    const wchar_t* text = L"Pierwszy bezinteresowny uczestnik powiedzia\u0142 sze\u015b\u0107set. To jest zwyk\u0142a pr\u00f3ba mowy.";
+    const wchar_t* text = mode == L"pauses"
+        ? L"Pierwsza fraza, druga fraza. Kolejne zdanie."
+        : L"Pierwszy bezinteresowny uczestnik powiedzia\u0142 sze\u015b\u0107set. To jest zwyk\u0142a pr\u00f3ba mowy.";
     SPVTEXTFRAG fragment{};
     fragment.State.eAction = SPVA_Speak;
     fragment.State.RateAdj = argc == 6 && !mixed ? _wtoi(argv[5]) : 0;

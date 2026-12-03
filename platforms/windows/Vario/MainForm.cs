@@ -47,6 +47,9 @@ internal sealed class MainForm : Form
     private readonly RadioButton sonicModeLegacy = new() { AutoSize = true };
     private readonly RadioButton sonicModeSmooth = new() { AutoSize = true };
     private readonly NumericUpDown sonicMultiplier = new() { Minimum = 1, Maximum = 10, Value = 3, Width = 70 };
+    private readonly NumericUpDown wordGap = NewPauseInput(300);
+    private readonly NumericUpDown phrasePause = NewPauseInput(500);
+    private readonly NumericUpDown sentencePause = NewPauseInput(1000);
     private readonly AnnouncingLabel statusLabel = new() { AutoSize = false, AutoEllipsis = true };
     private readonly Button applyButton = new() { AutoSize = true, TabIndex = 10, Enabled = false };
 
@@ -262,7 +265,24 @@ internal sealed class MainForm : Form
         sonicMultiplierRow.Controls.Add(sonicMultiplier);
         sonicModes.Controls.Add(sonicMultiplierRow);
         sonicModeGroup.Controls.Add(sonicModes);
-        root.Controls.Add(sonicModeGroup, 0, 4);
+        TableLayoutPanel speechControls = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2 };
+        speechControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        speechControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        speechControls.Controls.Add(sonicModeGroup, 0, 0);
+        GroupBox pauseGroup = new()
+        {
+            Text = UiText.Pauses, Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(10), TabStop = false,
+            TabIndex = 1
+        };
+        TableLayoutPanel pauseLayout = new() { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2 };
+        pauseLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        pauseLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        AddPauseRow(pauseLayout, wordGap, () => UiText.WordGap, 0);
+        AddPauseRow(pauseLayout, phrasePause, () => UiText.PhrasePause, 1);
+        AddPauseRow(pauseLayout, sentencePause, () => UiText.SentencePause, 2);
+        pauseGroup.Controls.Add(pauseLayout);
+        speechControls.Controls.Add(pauseGroup, 1, 0);
+        root.Controls.Add(speechControls, 0, 4);
 
         FlowLayoutPanel buttons = new()
         {
@@ -306,6 +326,7 @@ internal sealed class MainForm : Form
             inflectionLabel.Text = UiText.Inflection;
             sonicCheck.Text = UiText.Sonic;
             sonicModeGroup.Text = UiText.SonicModeGroup;
+            pauseGroup.Text = UiText.Pauses;
             sonicModeSmooth.Text = UiText.SonicModeSmooth;
             sonicModeNvda.Text = UiText.SonicModeNvda;
             sonicModeLegacy.Text = UiText.SonicModeLegacy;
@@ -316,6 +337,39 @@ internal sealed class MainForm : Form
             applyButton.Text = UiText.Apply;
         });
         RefreshInterfacePreferences();
+    }
+
+    private static NumericUpDown NewPauseInput(int maximum) => new()
+    {
+        Minimum = 0, Maximum = maximum, Increment = 10, Width = 70
+    };
+
+    private void AddPauseRow(TableLayoutPanel layout, NumericUpDown input, Func<string> text, int row)
+    {
+        Label label = new() { Text = text(), AutoSize = true, Anchor = AnchorStyles.Left, TabIndex = row * 2 };
+        label.Click += (_, _) => input.Focus();
+        input.AccessibleName = text().Replace("&", string.Empty);
+        input.TabIndex = row * 2 + 1;
+        input.ValueChanged += (_, _) => { if (!loading) UpdateDirty(); };
+        layout.Controls.Add(label, 0, row);
+        layout.Controls.Add(input, 1, row);
+        localizedText.Add(() =>
+        {
+            label.Text = text();
+            input.AccessibleName = label.Text.Replace("&", string.Empty);
+        });
+    }
+
+    private SpeechPauses SelectedPauses => new(
+        SpeechPauses.Normalize((int)wordGap.Value, 300),
+        SpeechPauses.Normalize((int)phrasePause.Value, 500),
+        SpeechPauses.Normalize((int)sentencePause.Value, 1000));
+
+    private void LoadPauses(SpeechPauses pauses)
+    {
+        wordGap.Value = pauses.WordGapMs;
+        phrasePause.Value = pauses.PhrasePauseMs;
+        sentencePause.Value = pauses.SentencePauseMs;
     }
 
     private static Label CreateHelpLabel() => new()
@@ -457,6 +511,7 @@ internal sealed class MainForm : Form
             baselineSonicMode = preferences.SonicMode;
             baselineSonicMultiplier = preferences.SonicMultiplier;
             sonicMultiplier.Value = baselineSonicMultiplier;
+            LoadPauses(preferences.Pauses);
             sonicCheck.Checked = baselineSonic;
             sonicModeSmooth.Checked = baselineSonicMode == SonicMode.Smooth;
             sonicModeNvda.Checked = baselineSonicMode == SonicMode.Nvda;
@@ -696,12 +751,14 @@ internal sealed class MainForm : Form
             {
                 SonicBoost = sonicCheck.Checked,
                 SonicMode = SelectedSonicMode,
-                SonicMultiplier = (int)sonicMultiplier.Value
+                SonicMultiplier = (int)sonicMultiplier.Value,
+                Pauses = SelectedPauses
             };
             VoiceConfiguration[] baseline = baselineInflections.Select(pair => new VoiceConfiguration(pair.Key, pair.Value)).ToArray();
             baselineSettingsRevision = InstallationChanges.Apply(registry, settingsStore, baseline,
                 baselineSettingsRevision, voices, updatedPreferences);
             preferences = updatedPreferences;
+            LoadPauses(preferences.Pauses);
             baselineInflections = new Dictionary<string, int>(pendingInflections, StringComparer.OrdinalIgnoreCase);
             baselineSonic = sonicCheck.Checked;
             baselineSonicMode = SelectedSonicMode;
@@ -809,6 +866,7 @@ internal sealed class MainForm : Form
         dirty = sonicCheck.Checked != baselineSonic ||
             SelectedSonicMode != baselineSonicMode ||
             (int)sonicMultiplier.Value != baselineSonicMultiplier ||
+            SelectedPauses != preferences.Pauses ||
             pendingInflections.Count != baselineInflections.Count ||
             pendingInflections.Any(pair => !baselineInflections.TryGetValue(pair.Key, out int value) || value != pair.Value);
     }

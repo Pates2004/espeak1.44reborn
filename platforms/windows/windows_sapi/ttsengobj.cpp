@@ -1224,6 +1224,9 @@ STDMETHODIMP CTTSEngObj::Speak( DWORD dwSpeakFlags,
 	if(FAILED(result))
 		return result;
 	const VarioSettings::SpeedSettings speed_settings = VarioSettings::ReadSpeedSettings();
+	espeak_SetParameter(espeakWORDGAP, speed_settings.wordGapMs / 10, 0);
+	espeak_SetParameter(espeakPHRASEPAUSE, speed_settings.phrasePauseMs, 0);
+	espeak_SetParameter(espeakSENTENCEPAUSE, speed_settings.sentencePauseMs, 0);
 	sonic_multiplier = speed_settings.multiplier;
 	sonic_boost_enabled = speed_settings.boost && sonic_multiplier > 1;
 	sonic_mode = static_cast<SonicSpeed::Mode>(speed_settings.mode);

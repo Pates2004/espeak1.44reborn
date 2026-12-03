@@ -8,8 +8,12 @@ namespace Vario;
 
 internal enum AppTheme { Light, Dark }
 internal enum AppLanguage { System, English, Polish }
+internal readonly record struct SpeechPauses(int WordGapMs, int PhrasePauseMs, int SentencePauseMs)
+{
+    internal static int Normalize(int value, int maximum) => (Math.Clamp(value, 0, maximum) + 5) / 10 * 10;
+}
 internal sealed record VarioSettings(bool SonicBoost, SonicMode SonicMode, AppTheme Theme,
-    AppLanguage Language, bool ShowHints, int SonicMultiplier = 3);
+    AppLanguage Language, bool ShowHints, int SonicMultiplier = 3, SpeechPauses Pauses = default);
 internal sealed record LegacySpeedSettings(bool HasSettings, bool SonicBoost, SonicMode SonicMode);
 internal sealed record LoadedSettings(VarioSettings Value, bool NeedsInitialization, bool MigratedLegacy);
 
@@ -49,7 +53,8 @@ internal sealed class SettingsStore
             mode switch { "0" => SonicMode.Legacy, "1" => SonicMode.Nvda, "2" => SonicMode.Smooth, _ => defaultMode },
             Read("Theme") == "dark" ? AppTheme.Dark : AppTheme.Light,
             Read("Language") switch { "en" => AppLanguage.English, "pl" => AppLanguage.Polish, _ => AppLanguage.System },
-            Read("ShowHints") != "0", multiplier);
+            Read("ShowHints") != "0", multiplier,
+            new(ReadPause("WordGapMs", 300), ReadPause("PhrasePauseMs", 500), ReadPause("SentencePauseMs", 1000)));
         return new(settings, needsInitialization, needsInitialization && legacy.HasSettings);
     }
 
@@ -82,6 +87,9 @@ internal sealed class SettingsStore
                 ["SonicBoost"] = settings.SonicBoost ? "1" : "0",
                 ["SonicMode"] = ((int)settings.SonicMode).ToString(CultureInfo.InvariantCulture),
                 ["SonicMultiplier"] = settings.SonicMultiplier.ToString(CultureInfo.InvariantCulture),
+                ["WordGapMs"] = settings.Pauses.WordGapMs.ToString(CultureInfo.InvariantCulture),
+                ["PhrasePauseMs"] = settings.Pauses.PhrasePauseMs.ToString(CultureInfo.InvariantCulture),
+                ["SentencePauseMs"] = settings.Pauses.SentencePauseMs.ToString(CultureInfo.InvariantCulture),
                 ["Theme"] = settings.Theme == AppTheme.Dark ? "dark" : "light",
                 ["Language"] = settings.Language switch
                 {
@@ -142,6 +150,10 @@ internal sealed class SettingsStore
                 File.Delete(source);
         }
     }
+
+    private int ReadPause(string key, int maximum) =>
+        int.TryParse(Read(key), NumberStyles.Integer, CultureInfo.InvariantCulture, out int ms)
+            ? SpeechPauses.Normalize(ms, maximum) : 0;
 
     private string Read(string key) => Read(FilePath, key);
 

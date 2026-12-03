@@ -13,6 +13,18 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r44 / Wydanie r44
+
+Vario adjusts additional gaps between words (0–300 ms), phrases (0–500 ms)
+and sentences (0–1000 ms). All controls use 10 ms steps and default to 0 ms.
+The native engine still provides the usual speech rhythm at these defaults.
+Sonic processes the added silence together with the rest of the generated audio.
+
+W Vario można ustawić dodatkowe przerwy między słowami (0–300 ms), po frazie
+(0–500 ms) i po zdaniu (0–1000 ms). Każde ustawienie ma krok 10 ms i domyślną
+wartość 0 ms. Przy tych wartościach obowiązuje naturalny rytm silnika. Sonic
+przetwarza dodatkową ciszę razem z pozostałym dźwiękiem.
+
 ## Release r43 / Wydanie r43
 
 Mespeak uses one installation per architecture. It defaults to a folder named

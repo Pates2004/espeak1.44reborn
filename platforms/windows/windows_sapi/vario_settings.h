@@ -9,6 +9,9 @@ struct SpeedSettings {
     bool boost;
     DWORD mode;
     int multiplier;
+    int wordGapMs = 0;
+    int phrasePauseMs = 0;
+    int sentencePauseMs = 0;
 };
 
 struct LegacySpeedSettings {
@@ -59,12 +62,10 @@ inline SpeedSettings ResolveSpeedSettings(const wchar_t* boost, const wchar_t* m
     return result;
 }
 
-inline bool ReadSpeedValues(wchar_t* boost, DWORD boost_capacity, wchar_t* mode, DWORD mode_capacity,
-                            wchar_t* multiplier, DWORD multiplier_capacity)
+inline bool ReadSettingsPath(wchar_t (&path)[32768])
 {
     static const wchar_t module_marker = 0;
     HMODULE module = nullptr;
-    wchar_t path[32768];
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
                            GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            &module_marker, &module)) return false;
@@ -73,11 +74,14 @@ inline bool ReadSpeedValues(wchar_t* boost, DWORD boost_capacity, wchar_t* mode,
     wchar_t* separator = wcsrchr(path, L'\\');
     if (separator == nullptr) return false;
     const size_t remaining = _countof(path) - static_cast<size_t>(separator + 1 - path);
-    if (wcscpy_s(separator + 1, remaining, L"vario.ini") != 0) return false;
-    GetPrivateProfileStringW(L"Settings", L"SonicBoost", L"", boost, boost_capacity, path);
-    GetPrivateProfileStringW(L"Settings", L"SonicMode", L"", mode, mode_capacity, path);
-    GetPrivateProfileStringW(L"Settings", L"SonicMultiplier", L"", multiplier, multiplier_capacity, path);
-    return true;
+    return wcscpy_s(separator + 1, remaining, L"vario.ini") == 0;
+}
+
+inline int ReadPause(const wchar_t* path, const wchar_t* name, int maximum)
+{
+    const UINT value = GetPrivateProfileIntW(L"Settings", name, 0, path);
+    if (value > static_cast<UINT>(maximum)) return 0;
+    return static_cast<int>((value + 5) / 10 * 10);
 }
 
 inline SpeedSettings ReadSpeedSettings()
@@ -85,14 +89,26 @@ inline SpeedSettings ReadSpeedSettings()
     wchar_t boost[32] = {};
     wchar_t mode[32] = {};
     wchar_t multiplier[32] = {};
-    ReadSpeedValues(boost, _countof(boost), mode, _countof(mode), multiplier, _countof(multiplier));
+    wchar_t path[32768];
+    const bool havePath = ReadSettingsPath(path);
+    if (havePath) {
+        GetPrivateProfileStringW(L"Settings", L"SonicBoost", L"", boost, _countof(boost), path);
+        GetPrivateProfileStringW(L"Settings", L"SonicMode", L"", mode, _countof(mode), path);
+        GetPrivateProfileStringW(L"Settings", L"SonicMultiplier", L"", multiplier, _countof(multiplier), path);
+    }
     LegacySpeedSettings legacy = {};
     if (boost[0] == L'\0' || mode[0] == L'\0') {
         legacy.present = LegacyExists(L"SonicBoost") || LegacyExists(L"SonicMode");
         legacy.boost = ReadLegacy(L"SonicBoost", 0) != 0;
         legacy.mode = ReadLegacy(L"SonicMode", 1);
     }
-    return ResolveSpeedSettings(boost, mode, legacy, multiplier);
+    SpeedSettings settings = ResolveSpeedSettings(boost, mode, legacy, multiplier);
+    if (havePath) {
+        settings.wordGapMs = ReadPause(path, L"WordGapMs", 300);
+        settings.phrasePauseMs = ReadPause(path, L"PhrasePauseMs", 500);
+        settings.sentencePauseMs = ReadPause(path, L"SentencePauseMs", 1000);
+    }
+    return settings;
 }
 
 } // namespace VarioSettings

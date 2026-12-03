@@ -73,6 +73,10 @@ internal static class Program
         Check(bytes.Length >= 2 && bytes[0] == 0xff && bytes[1] == 0xfe, "Settings are UTF-16LE with a BOM.");
         Check(fresh.Load().Value == initial.Value && !fresh.Load().NeedsInitialization, "Settings round trip through native INI API.");
         Check(initial.Value.SonicMultiplier == 3, "Legacy and fresh INI files default to ×3.");
+        Check(initial.Value.Pauses == default, "Extra pauses default to zero.");
+        SpeechPauses pauses = new(70, 160, 290);
+        fresh.Save(initial.Value with { Pauses = pauses });
+        Check(fresh.Load().Value.Pauses == pauses, "Extra pauses survive a settings reload.");
         fresh.Save(initial.Value with { SonicMultiplier = 10 });
         Check(fresh.Load().Value.SonicMultiplier == 10, "The selected multiplier survives reload.");
         ExpectFailure<ArgumentOutOfRangeException>(() => fresh.Save(initial.Value with { SonicMultiplier = 11 }));
