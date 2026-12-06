@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r46 / Wydanie r46
+
+Both Polish dictionaries retain the nasal consonant in words such as
+“przeciętna” and “pamiętna”. SATA is spoken as a word.
+
+Oba polskie słowniki zachowują nosowe „n” w wyrazach takich jak
+„przeciętna” i „pamiętna”. SATA jest czytane jako słowo.
+
 ## Release r45 / Wydanie r45
 
 All three additional pauses in Vario range from 0 to 1000 ms in steps of
