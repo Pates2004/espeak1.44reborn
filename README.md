@@ -13,6 +13,12 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r48 / Wydanie r48
+
+Written ll is pronounced as two l sounds in “paullinia” and its forms.
+
+Zapis ll w „paullinia” i jego odmianie jest czytany jako dwa l.
+
 ## Release r47 / Wydanie r47
 
 Both Polish dictionaries pronounce the plant name “paulinia”, including
