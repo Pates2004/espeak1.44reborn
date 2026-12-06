@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r49 / Wydanie r49
+
+In Paulin, Paulina, Paulinka and their inflections, a and u are
+separate vowels regardless of capitalization.
+
+W wyrazach Paulin, Paulina, Paulinka i ich odmianach a i u są osobnymi
+samogłoskami niezależnie od wielkości liter.
+
 ## Release r48 / Wydanie r48
 
 Written ll is pronounced as two l sounds in “paullinia” and its forms.
