@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r47 / Wydanie r47
+
+Both Polish dictionaries pronounce the plant name “paulinia”, including
+the spelling “paullinia” and its inflection, with one l.
+
+Oba polskie słowniki czytają nazwę rośliny „paulinia” z jednym l, także
+w zapisie „paullinia” i jego odmianie.
+
 ## Release r46 / Wydanie r46
 
 Both Polish dictionaries retain the nasal consonant in words such as
