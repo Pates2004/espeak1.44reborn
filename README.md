@@ -19,7 +19,7 @@ In the optional Polish dictionary, microSD and miniSD use a spoken
 prefix followed by letter names for the SD designation.
 
 W opcjonalnym polskim słowniku microSD i miniSD mają wymowę
-„mikro es de” i „mini es de”. Pozostałe oznaczenia kart z tymi
+„mikro es de” i „mini es de”. W [bieżącym mydict](mydict/README.pl.md) „micro” brzmi jak samodzielnie wpisane „micro” w polskim głosie. Pozostałe oznaczenia kart z tymi
 przedrostkami używają tej samej zasady.
 
 ## Release r51 / Wydanie r51
