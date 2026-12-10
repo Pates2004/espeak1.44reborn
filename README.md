@@ -13,6 +13,15 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r52 / Wydanie r52
+
+In the optional Polish dictionary, microSD and miniSD use a spoken
+prefix followed by letter names for the SD designation.
+
+W opcjonalnym polskim słowniku microSD i miniSD mają wymowę
+„mikro es de” i „mini es de”. Pozostałe oznaczenia kart z tymi
+przedrostkami używają tej samej zasady.
+
 ## Release r51 / Wydanie r51
 
 The optional Polish dictionary spells SD capacity and card size
