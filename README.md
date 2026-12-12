@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r53 / Wydanie r53
+
+Both Polish dictionaries pronounce separate a and u in nauszny,
+nauszne, nausznik and related forms.
+
+Oba polskie słowniki rozdzielają a i u w wyrazach nauszny,
+nauszne, nausznik i ich odmianach.
+
 ## Release r52 / Wydanie r52
 
 In the optional Polish dictionary, microSD and miniSD use a spoken
