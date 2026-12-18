@@ -13,6 +13,14 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r55 / Wydanie r55
+
+Both Polish dictionaries pronounce separate a and u in words such
+as hydraulik, hydraulika and hydrauliczny.
+
+Oba polskie słowniki rozdzielają a i u w słowach takich jak
+hydraulik, hydraulika i hydrauliczny.
+
 ## Release r54 / Wydanie r54
 
 Both Polish dictionaries pronounce separate e and u in forms such
