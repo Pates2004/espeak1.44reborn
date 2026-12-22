@@ -13,6 +13,12 @@ applications and SAPI clients.  The `r40` label follows the 64-bit baseline;
 this repository is the matching 32-bit build rather than a separate language
 or engine revision.
 
+## Release r57 / Wydanie r57
+
+Both Polish dictionaries restore the earlier pronunciation of the neutral word family.
+
+Oba polskie słowniki przywracają wcześniejszą wymowę rodziny neutral.
+
 ## Release r56 / Wydanie r56
 
 Both Polish dictionaries pronounce separate vowels in
